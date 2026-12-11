@@ -154,10 +154,7 @@ export function AuthControls({ profile, onProfileChange, onAuthSuccess }: AuthCo
           className="w-full px-3.5 py-2.5 rounded-xl bg-[#09090B] hover:bg-[#059669] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
         >
           <Wallet className="w-3.5 h-3.5 text-[#34D399]" />
-          <span>{connecting ? "Signing..." : "Solana Login"}</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/15 text-[#34D399]">
-            Devnet
-          </span>
+          <span>{connecting ? "Signing..." : "Login"}</span>
         </ShimmerButton>
 
         {error && (
@@ -179,116 +176,116 @@ export function AuthControls({ profile, onProfileChange, onAuthSuccess }: AuthCo
   const modalNode =
     showProfileModal && mounted
       ? createPortal(
-          <div
-            className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setShowProfileModal(false);
-            }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Solana Profile"
-          >
-            <div className="animate-modal-spring bg-white rounded-3xl max-w-md w-full border border-[#DCE3DD] overflow-hidden shadow-2xl">
-              <div className="p-5 bg-[#102A22] text-white flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#16A36E]/25 text-[#6EE7B7] flex items-center justify-center">
-                    <User className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-base font-bold leading-tight">Solana Profile</div>
-                    <div className="text-[11px] text-[#6EE7B7] inline-flex items-center gap-1 mt-0.5">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      Devnet · TweetNaCl Ed25519 verified
-                    </div>
-                  </div>
+        <div
+          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowProfileModal(false);
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Solana Profile"
+        >
+          <div className="animate-modal-spring bg-white rounded-3xl max-w-md w-full border border-[#DCE3DD] overflow-hidden shadow-2xl">
+            <div className="p-5 bg-[#102A22] text-white flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#16A36E]/25 text-[#6EE7B7] flex items-center justify-center">
+                  <User className="w-5 h-5" />
                 </div>
-                <button
-                  onClick={() => setShowProfileModal(false)}
-                  className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                  aria-label="Close profile"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="p-6 space-y-5">
                 <div>
-                  <div className="text-xs font-bold text-[#52605A] mb-1.5">Connected wallet</div>
-                  <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#F4F6F3] border border-[#DCE3DD]">
-                    <span className="text-xs font-mono text-[#111815] truncate">
-                      {profile.walletAddress}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleCopyWallet}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7C5B] hover:text-[#102A22] cursor-pointer shrink-0"
-                      title="Copy wallet address"
-                    >
-                      {copiedWallet ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </button>
+                  <div className="text-base font-bold leading-tight">Solana Profile</div>
+                  <div className="text-[11px] text-[#6EE7B7] inline-flex items-center gap-1 mt-0.5">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    Devnet · TweetNaCl Ed25519 verified
                   </div>
                 </div>
-
-                <form onSubmit={handleSaveUsername} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-[#52605A] mb-1.5">
-                      Display username
-                    </label>
-                    <div className="flex items-center border border-[#DCE3DD] rounded-xl px-3.5 py-2.5 bg-white focus-within:border-[#16A36E] focus-within:ring-2 focus-within:ring-[#16A36E]/15 transition-all">
-                      <span className="text-sm font-bold text-[#7A8881] mr-1">@</span>
-                      <input
-                        type="text"
-                        required
-                        minLength={2}
-                        maxLength={24}
-                        autoFocus
-                        value={usernameInput}
-                        onChange={(e) => setUsernameInput(e.target.value)}
-                        placeholder="yourname"
-                        className="w-full text-sm font-medium text-[#111815] focus:outline-none"
-                      />
-                    </div>
-                    <p className="text-[11px] text-[#7A8881] mt-1.5">
-                      Shown on your Payday Cards and SplitPay expenses.
-                    </p>
-                  </div>
-
-                  {error && (
-                    <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-xs text-[#C81E1E]">
-                      {error}
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between pt-2 border-t border-[#EBF0EC]">
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="fun-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#C81E1E] hover:bg-[#FEF2F2] cursor-pointer"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      Disconnect
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={savingName}
-                      className="fun-btn px-5 py-2.5 rounded-xl bg-[#102A22] hover:bg-[#16A36E] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
-                    >
-                      {savingName ? "Saving..." : "Save username"}
-                    </button>
-                  </div>
-                </form>
               </div>
+              <button
+                onClick={() => setShowProfileModal(false)}
+                className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Close profile"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-          </div>,
-          document.body
-        )
+
+            <div className="p-6 space-y-5">
+              <div>
+                <div className="text-xs font-bold text-[#52605A] mb-1.5">Connected wallet</div>
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#F4F6F3] border border-[#DCE3DD]">
+                  <span className="text-xs font-mono text-[#111815] truncate">
+                    {profile.walletAddress}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopyWallet}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7C5B] hover:text-[#102A22] cursor-pointer shrink-0"
+                    title="Copy wallet address"
+                  >
+                    {copiedWallet ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <form onSubmit={handleSaveUsername} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#52605A] mb-1.5">
+                    Display username
+                  </label>
+                  <div className="flex items-center border border-[#DCE3DD] rounded-xl px-3.5 py-2.5 bg-white focus-within:border-[#16A36E] focus-within:ring-2 focus-within:ring-[#16A36E]/15 transition-all">
+                    <span className="text-sm font-bold text-[#7A8881] mr-1">@</span>
+                    <input
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={24}
+                      autoFocus
+                      value={usernameInput}
+                      onChange={(e) => setUsernameInput(e.target.value)}
+                      placeholder="yourname"
+                      className="w-full text-sm font-medium text-[#111815] focus:outline-none"
+                    />
+                  </div>
+                  <p className="text-[11px] text-[#7A8881] mt-1.5">
+                    Shown on your Payday Cards and SplitPay expenses.
+                  </p>
+                </div>
+
+                {error && (
+                  <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-xs text-[#C81E1E]">
+                    {error}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between pt-2 border-t border-[#EBF0EC]">
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="fun-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#C81E1E] hover:bg-[#FEF2F2] cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    Disconnect
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingName}
+                    className="fun-btn px-5 py-2.5 rounded-xl bg-[#102A22] hover:bg-[#16A36E] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                  >
+                    {savingName ? "Saving..." : "Save username"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )
       : null;
 
   return (
