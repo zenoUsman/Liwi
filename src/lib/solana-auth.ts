@@ -72,12 +72,15 @@ export function verifySolanaSignature(params: {
   }
 }
 
-export function createSessionToken(walletAddress: string): string {
-  const payload = {
+export function createSessionToken(walletAddress: string, username?: string): string {
+  const payload: { sub: string; net: string; exp: number; usr?: string } = {
     sub: walletAddress,
     net: "devnet",
     exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
   };
+  if (username?.trim()) {
+    payload.usr = username.trim();
+  }
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const sig = crypto
     .createHmac("sha256", getSessionSecret())
@@ -86,7 +89,9 @@ export function createSessionToken(walletAddress: string): string {
   return `${encoded}.${sig}`;
 }
 
-export function verifySessionToken(token: string | undefined): { walletAddress: string } | null {
+export function verifySessionToken(
+  token: string | undefined
+): { walletAddress: string; username?: string } | null {
   if (!token || !token.includes(".")) return null;
   const [encoded, providedSig] = token.split(".");
   if (!encoded || !providedSig) return null;
@@ -105,18 +110,22 @@ export function verifySessionToken(token: string | undefined): { walletAddress: 
   try {
     const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as {
       sub?: string;
+      usr?: string;
       exp?: number;
     };
     if (!parsed.sub || !parsed.exp || parsed.exp < Math.floor(Date.now() / 1000)) {
       return null;
     }
-    return { walletAddress: parsed.sub };
+    return { walletAddress: parsed.sub, username: parsed.usr };
   } catch {
     return null;
   }
 }
 
-export async function getServerSolanaSession(): Promise<{ walletAddress: string } | null> {
+export async function getServerSolanaSession(): Promise<{
+  walletAddress: string;
+  username?: string;
+} | null> {
   const cookieStore = await cookies();
   const raw = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   return verifySessionToken(raw);

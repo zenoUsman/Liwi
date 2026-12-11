@@ -2,7 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { getInternalApiKey } from "@/lib/api-guard";
-import { getServerSolanaSession, SESSION_COOKIE_NAME } from "@/lib/solana-auth";
+import { createSessionToken, getServerSolanaSession, SESSION_COOKIE_NAME } from "@/lib/solana-auth";
 import {
   allocateJarsSchema,
   claimSplitCashbackSchema,
@@ -194,10 +194,25 @@ export async function updateUsernameAction(input: {
     return { ok: false, error: parsed.error.issues[0]?.message || "Invalid username." };
   }
 
-  return callProtectedApi<{ profile: UserProfile }>("/api/profile", {
+  const res = await callProtectedApi<{ profile: UserProfile }>("/api/profile", {
     method: "PATCH",
     body: JSON.stringify(parsed.data),
   });
+  if (res.ok) {
+    const cookieStore = await cookies();
+    cookieStore.set(
+      SESSION_COOKIE_NAME,
+      createSessionToken(session.walletAddress, res.data.profile.username),
+      {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 7,
+      }
+    );
+  }
+  return res;
 }
 
 export async function updateSettingsAction(input: {

@@ -6,6 +6,7 @@ import {
   listCustomAssets,
   listGoalJars,
   listSplitExpenses,
+  updateUsername,
 } from "@/lib/db";
 import { LiwiApp } from "@/components/LiwiApp";
 
@@ -29,7 +30,10 @@ export default async function HomePage() {
   }
 
   const userId = session.walletAddress;
-  const initialProfile = getOrCreateUserProfile(userId);
+  let initialProfile = getOrCreateUserProfile(userId);
+  if (session.username && initialProfile.username !== session.username) {
+    initialProfile = updateUsername(userId, session.username);
+  }
   const initialSettings = getUserSettings(userId);
   const initialJars = listGoalJars(userId);
   const initialExpenses = listSplitExpenses(userId);
