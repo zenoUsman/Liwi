@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #FAFAFA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F4F4F5;
+  --border-hairline: #E4E4E7;
+  --ink-primary: #09090B;
+  --ink-secondary: #52525B;
+  --ink-muted: #71717A;
+  --emerald: #059669;
+  --emerald-soft: #ECFDF5;
+  --cobalt: #0284C7;
+  --cobalt-soft: #F0F9FF;
+  --amber: #D97706;
+  --amber-soft: #FFFBEB;
+  --crimson: #DC2626;
+}
+
+@theme inline {
+  --font-sans: "Roboto", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Roboto", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: "Roboto", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek range slider for Payday amount */
+input[type="range"].liwi-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #E4E4E7;
+  outline: none;
+}
+
+input[type="range"].liwi-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #09090B;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 10px rgba(9, 9, 11, 0.25);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+input[type="range"].liwi-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modal-spring {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes liquid-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes toast-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes magic-beam-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes magic-shimmer-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  60%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes magic-blur-in {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+@keyframes qr-scan-line {
+  0%,
+  100% {
+    transform: translateY(0px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(176px);
+    opacity: 1;
+  }
+}
+
+.qr-scan-beam {
+  animation: qr-scan-line 2.6s ease-in-out infinite;
+}
+
+.animate-pop-in {
+  animation: pop-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-modal-spring {
+  animation: modal-spring 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float {
+  animation: float-gentle 3.4s ease-in-out infinite;
+}
+
+.animate-toast {
+  animation: toast-pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.magic-border-beam {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 260deg,
+    #10B981 305deg,
+    #0284C7 335deg,
+    transparent 360deg
+  );
+  animation: magic-beam-spin 8s linear infinite;
+}
+
+.magic-shimmer {
+  animation: magic-shimmer-sweep 3.2s ease-in-out infinite;
+}
+
+.magic-blur-fade {
+  animation: magic-blur-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fun-btn {
+  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.fun-btn:active {
+  transform: scale(0.97);
+}
+
+.radial-arc {
+  transition: stroke-dasharray 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-width 200ms ease;
+}
+
+.vault-liquid {
+  background: linear-gradient(
+    90deg,
+    rgba(5, 150, 105, 0.08),
+    rgba(16, 185, 129, 0.18),
+    rgba(5, 150, 105, 0.08)
+  );
+  background-size: 200% 100%;
+  animation: liquid-shimmer 5s linear infinite;
+  transition: height 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop-in,
+  .animate-modal-spring,
+  .animate-float,
+  .animate-toast,
+  .magic-border-beam,
+  .magic-shimmer,
+  .magic-blur-fade,
+  .vault-liquid,
+  .radial-arc {
+    animation: none !important;
+    transition: none !important;
+  }
+  .fun-btn:active {
+    transform: none !important;
+  }
+}
