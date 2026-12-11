@@ -14,6 +14,34 @@ function getSessionSecret(): string {
   );
 }
 
+export function createSignedNonce(walletAddress: string, ttlSeconds = 300): string {
+  const rand = crypto.randomBytes(12).toString("hex");
+  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const sig = crypto
+    .createHmac("sha256", getSessionSecret())
+    .update(`${walletAddress}|${rand}|${exp}`)
+    .digest("hex")
+    .slice(0, 24);
+  return `${rand}.${exp}.${sig}`;
+}
+
+export function verifySignedNonce(nonce: string, walletAddress: string): boolean {
+  const parts = nonce.split(".");
+  if (parts.length !== 3) return false;
+  const [rand, expStr, providedSig] = parts;
+  const exp = Number(expStr);
+  if (!rand || !Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) {
+    return false;
+  }
+  const expectedSig = crypto
+    .createHmac("sha256", getSessionSecret())
+    .update(`${walletAddress}|${rand}|${exp}`)
+    .digest("hex")
+    .slice(0, 24);
+  if (providedSig.length !== expectedSig.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(providedSig), Buffer.from(expectedSig));
+}
+
 export function buildSolanaSignInMessage(walletAddress: string, nonce: string): string {
   return [
     "Sign in to Liwi (Solana Devnet)",

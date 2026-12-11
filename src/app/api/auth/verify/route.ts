@@ -4,6 +4,7 @@ import { consumeAuthNonce, getOrCreateUserProfile } from "@/lib/db";
 import {
   buildSolanaSignInMessage,
   createSessionToken,
+  verifySignedNonce,
   verifySolanaSignature,
 } from "@/lib/solana-auth";
 import { verifyLoginSchema } from "@/lib/schemas";
@@ -25,7 +26,15 @@ export async function POST(request: NextRequest) {
     }
 
     const { walletAddress, nonce, signature } = parsed.data;
-    const validNonce = consumeAuthNonce(nonce, walletAddress);
+    let validNonce = false;
+    try {
+      validNonce = consumeAuthNonce(nonce, walletAddress);
+    } catch {
+      // fallback to stateless HMAC nonce verification below
+    }
+    if (!validNonce) {
+      validNonce = verifySignedNonce(nonce, walletAddress);
+    }
     if (!validNonce) {
       return NextResponse.json(
         { error: "Sign-in challenge expired or already used. Please try again." },

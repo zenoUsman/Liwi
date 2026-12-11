@@ -1,8 +1,7 @@
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { guardApiRequest } from "@/lib/api-guard";
 import { saveAuthNonce } from "@/lib/db";
-import { buildSolanaSignInMessage } from "@/lib/solana-auth";
+import { buildSolanaSignInMessage, createSignedNonce } from "@/lib/solana-auth";
 import { nonceRequestSchema } from "@/lib/schemas";
 
 export const dynamic = "force-dynamic";
@@ -21,12 +20,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const nonce = crypto.randomBytes(16).toString("hex");
-    saveAuthNonce(nonce, parsed.data.walletAddress, 300);
+    const nonce = createSignedNonce(parsed.data.walletAddress, 300);
+    try {
+      saveAuthNonce(nonce, parsed.data.walletAddress, 300);
+    } catch {
+      // Signed HMAC nonce still validates cleanly across stateless serverless instances
+    }
     const message = buildSolanaSignInMessage(parsed.data.walletAddress, nonce);
 
     return NextResponse.json({ nonce, message, network: "devnet" });
-  } catch {
-    return NextResponse.json({ error: "Unable to create sign-in challenge." }, { status: 400 });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Unable to create sign-in challenge." },
+      { status: 400 }
+    );
   }
 }

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -12,8 +13,18 @@ import {
   UserProfile,
 } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DB_PATH = path.join(DATA_DIR, "liwi.db");
+function resolveDbPath(): { dataDir: string; dbPath: string } {
+  const customDir = process.env.LIWI_DB_DIR?.trim();
+  if (customDir) {
+    return { dataDir: customDir, dbPath: path.join(customDir, "liwi.db") };
+  }
+  if (process.env.VERCEL === "1" || process.env.VERCEL_ENV) {
+    const tmpDir = path.join(os.tmpdir(), "liwi-data");
+    return { dataDir: tmpDir, dbPath: path.join(tmpDir, "liwi.db") };
+  }
+  const localDir = path.join(process.cwd(), "data");
+  return { dataDir: localDir, dbPath: path.join(localDir, "liwi.db") };
+}
 
 declare global {
   var __liwiSqliteDb: DatabaseSync | undefined;
@@ -24,8 +35,16 @@ const SCHEMA_VERSION = 6;
 
 function getDb(): DatabaseSync {
   if (!globalThis.__liwiSqliteDb) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    const db = new DatabaseSync(DB_PATH);
+    let { dataDir, dbPath } = resolveDbPath();
+    try {
+      fs.mkdirSync(dataDir, { recursive: true });
+    } catch {
+      // Fallback to writable /tmp on read-only serverless filesystems
+      dataDir = path.join(os.tmpdir(), "liwi-data");
+      dbPath = path.join(dataDir, "liwi.db");
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    const db = new DatabaseSync(dbPath);
     db.exec("PRAGMA journal_mode = WAL;");
     db.exec("PRAGMA foreign_keys = ON;");
     globalThis.__liwiSqliteDb = db;
